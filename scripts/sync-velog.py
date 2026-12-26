@@ -28,7 +28,7 @@ def recent_posts(xml):
 
 
 if __name__ == "__main__":
-    for feed in ("https://v2.velog.io/rss/hyewang5617", "https://api.velog.io/rss/@hyewang5617"):
+    for feed in ("https://v3.velog.io/rss/@hyewang5617", "https://api.velog.io/rss/@hyewang5617"):
         try:
             with urlopen(feed, timeout=25) as response:
                 posts = recent_posts(response.read())
