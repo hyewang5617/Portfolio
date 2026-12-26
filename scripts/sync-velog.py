@@ -27,8 +27,35 @@ def recent_posts(xml):
     return [dict(post, date=date.date().isoformat()) for date, post in sorted(posts, key=lambda row: row[0], reverse=True)[:4]]
 
 
+def profile_posts(html):
+    # shortcut: follows Velog's public article markup, update if the site changes it.
+    posts = []
+    for article in re.findall(r"<article\b[^>]*>(.*?)</article>", html, re.S):
+        link = re.search(r'href="(/@hyewang5617/[^"]+)"', article)
+        title = re.search(r"<h2\b[^>]*>(.*?)</h2>", article, re.S)
+        date = re.search(r'<time\b[^>]*datetime="(\d{4}-\d{2}-\d{2})', article, re.I)
+        if not (link and title and date):
+            continue
+        summary = re.search(r"<p\b[^>]*>(.*?)</p>", article, re.S)
+        image = re.search(r'<img\b[^>]*\bsrc="(https://[^"]+)"', article)
+        clean = lambda value: unescape(re.sub(r"<[^>]+>", "", value)).strip()
+        excerpt = clean(summary[1]) if summary else ""
+        posts.append(dict(title=clean(title[1]), url="https://velog.io" + unescape(link[1]),
+                          date=date[1], image=unescape(image[1]) if image else "",
+                          summary=excerpt[:139] + "…" if len(excerpt) > 140 else excerpt))
+    return posts[:4]
+
+
 if __name__ == "__main__":
+    try:
+        with urlopen("https://velog.io/@hyewang5617/posts", timeout=25) as response:
+            posts = profile_posts(response.read().decode("utf-8"))
+    except OSError as error:
+        print(f"Velog profile: {error}")
+        posts = []
     for feed in ("https://v3.velog.io/rss/@hyewang5617", "https://api.velog.io/rss/@hyewang5617"):
+        if posts:
+            break
         try:
             with urlopen(feed, timeout=25) as response:
                 posts = recent_posts(response.read())
