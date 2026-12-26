@@ -836,3 +836,10 @@ footer {
     padding: 70px 1.2rem;
   }
 }
+
+.blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.blog-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.blog-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #f0f1ff; }
+.blog-card .project-body { display: flex; flex: 1; flex-direction: column; gap: 0.5rem; }
+.blog-card time { margin-top: auto; color: #666; font-size: 0.85rem; }
+#blog-status:not(:empty) { margin-bottom: 1rem; }

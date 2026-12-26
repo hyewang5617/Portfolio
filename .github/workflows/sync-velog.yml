@@ -1,0 +1,32 @@
+name: Sync Velog posts
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-velog.yml
+      - scripts/sync-velog.py
+
+permissions:
+  contents: write
+
+concurrency: sync-velog
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/sync-velog.py
+      - name: Save updated posts
+        run: |
+          git add velog-posts.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync latest Velog posts'
+          git pull --rebase origin main
+          git push origin HEAD:main
